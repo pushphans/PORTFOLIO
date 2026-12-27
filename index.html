@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pushp Hans — GenAI &amp; Backend Engineer</title>
+    <meta
+      name="description"
+      content="Portfolio of Pushp Hans, a GenAI and Backend Engineer building Python, FastAPI, PostgreSQL, and LangGraph systems from Jammu, India."
+    />
+    <meta name="author" content="Pushp Hans" />
+    <meta name="theme-color" content="#F3F5F7" />
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Pushp Hans — GenAI &amp; Backend Engineer" />
+    <meta
+      property="og:description"
+      content="Python, FastAPI, PostgreSQL, and LangGraph systems engineered for production reliability and low latency."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Pushp Hans — GenAI &amp; Backend Engineer" />
+    <meta
+      name="twitter:description"
+      content="Backend systems and production LangGraph agents by Pushp Hans."
+    />
+
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header" id="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="#top" aria-label="Pushp Hans home">
+          <span class="brand-mark" aria-hidden="true">PH</span>
+          <span class="brand-name" id="brand-name">Pushp Hans</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Primary navigation">
+          <a href="#projects">Projects</a>
+          <a href="#experience">Experience</a>
+          <a href="#stack">Capabilities</a>
+          <a href="#contact">Contact</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- Hero -->
+      <section class="hero" id="top">
+        <div class="container hero-grid">
+          <div class="hero-copy reveal-group">
+            <p class="hero-role" id="hero-role">GenAI &amp; Backend Engineer</p>
+            <h1 class="hero-title">
+              Backend systems and agentic AI built to hold up in production.
+            </h1>
+            <p class="hero-summary" id="hero-summary">
+              I build Python backend services, PostgreSQL-backed systems, and production
+              LangGraph agents. My work focuses on async APIs, safe tool execution,
+              caching, and cutting latency where it matters.
+            </p>
+
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#projects">View projects</a>
+              <button
+                class="btn btn-secondary"
+                type="button"
+                id="hero-copy-email"
+                data-copy-email
+              >
+                Copy email
+              </button>
+              <a
+                class="btn btn-secondary"
+                id="hero-resume-link"
+                href="#"
+                hidden
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Download CV
+              </a>
+            </div>
+
+            <div class="hero-meta">
+              <span id="hero-location">Jammu, India</span>
+              <span class="meta-sep" aria-hidden="true">/</span>
+              <a
+                class="inline-link"
+                id="hero-github"
+                href="https://github.com/pushphans"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                GitHub
+              </a>
+              <span class="meta-sep" aria-hidden="true">/</span>
+              <a
+                class="inline-link"
+                id="hero-linkedin"
+                href="https://linkedin.com/in/pushphans"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                LinkedIn
+              </a>
+            </div>
+          </div>
+
+          <!-- Single memorable centerpiece: Interactive AI pipeline schematic -->
+          <div class="hero-visual">
+            <figure
+              class="blueprint-plate"
+              id="pipeline-plate"
+              data-mode="optimized"
+              aria-labelledby="plate-caption"
+            >
+              <div class="plate-head">
+                <div class="plate-title-wrap">
+                  <span class="plate-title">Production AI pipeline</span>
+                  <span class="plate-sub">End-to-end latency comparison</span>
+                </div>
+                <div
+                  class="mode-switch"
+                  role="group"
+                  aria-label="Pipeline mode"
+                >
+                  <button
+                    type="button"
+                    class="mode-btn"
+                    data-pipeline-mode="baseline"
+                    aria-pressed="false"
+                  >
+                    Baseline
+                  </button>
+                  <button
+                    type="button"
+                    class="mode-btn is-active"
+                    data-pipeline-mode="optimized"
+                    aria-pressed="true"
+                  >
+                    Optimized
+                  </button>
+                </div>
+              </div>
+
+              <div class="plate-metric-row">
+                <div class="metric-readout">
+                  <span class="metric-value" id="pipeline-latency">&lt;7s</span>
+                  <span class="metric-label" id="pipeline-latency-label"
+                    >end-to-end response</span
+                  >
+                </div>
+                <span class="metric-delta" id="pipeline-delta">80% reduction</span>
+              </div>
+
+              <div class="plate-canvas" aria-hidden="true">
+                <div class="stage-list" id="pipeline-stages">
+                  <div class="stage-row" data-stage="prompt">
+                    <div class="stage-top">
+                      <span class="stage-name">Prompt pipeline</span>
+                      <span class="stage-note" data-stage-note>Streamlined</span>
+                    </div>
+                    <div class="stage-track">
+                      <div class="stage-bar" style="width: 22%"></div>
+                    </div>
+                  </div>
+                  <div class="stage-row" data-stage="tools">
+                    <div class="stage-top">
+                      <span class="stage-name">Tools &amp; dynamic SQL</span>
+                      <span class="stage-note" data-stage-note>Tighter execution</span>
+                    </div>
+                    <div class="stage-track">
+                      <div class="stage-bar" style="width: 28%"></div>
+                    </div>
+                  </div>
+                  <div class="stage-row" data-stage="guardrails">
+                    <div class="stage-top">
+                      <span class="stage-name">Safety guardrails</span>
+                      <span class="stage-note" data-stage-note>Bounded checks</span>
+                    </div>
+                    <div class="stage-track">
+                      <div class="stage-bar" style="width: 14%"></div>
+                    </div>
+                  </div>
+                  <div class="stage-row" data-stage="stream">
+                    <div class="stage-top">
+                      <span class="stage-name">Agent response</span>
+                      <span class="stage-note" data-stage-note>Delivered fast</span>
+                    </div>
+                    <div class="stage-track">
+                      <div class="stage-bar" style="width: 16%"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="plate-flow-line">
+                  <svg
+                    viewBox="0 0 420 44"
+                    width="100%"
+                    height="44"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      class="flow-path"
+                      d="M18 22 H402"
+                      stroke="#CBD5DF"
+                      stroke-width="1.5"
+                    />
+                    <path
+                      class="flow-path flow-trace"
+                      d="M18 22 H402"
+                      stroke="#1B4DFF"
+                      stroke-width="1.75"
+                      stroke-dasharray="384"
+                      stroke-dashoffset="0"
+                    />
+                    <g>
+                      <circle cx="18" cy="22" r="4.5" fill="#15222E" />
+                      <text x="18" y="40" text-anchor="start" class="svg-micro">API</text>
+                    </g>
+                    <g>
+                      <circle cx="146" cy="22" r="4.5" fill="#FFFFFF" stroke="#15222E" stroke-width="1.75" />
+                      <text x="146" y="40" text-anchor="middle" class="svg-micro">LangGraph</text>
+                    </g>
+                    <g>
+                      <circle cx="274" cy="22" r="4.5" fill="#FFFFFF" stroke="#15222E" stroke-width="1.75" />
+                      <text x="274" y="40" text-anchor="middle" class="svg-micro">PostgreSQL</text>
+                    </g>
+                    <g>
+                      <circle cx="402" cy="22" r="4.5" fill="#1B4DFF" />
+                      <text x="402" y="40" text-anchor="end" class="svg-micro">Client</text>
+                    </g>
+                  </svg>
+                </div>
+              </div>
+
+              <figcaption class="plate-caption" id="plate-caption">
+                Refactored prompt pipelines and execution flows at Zonixsoft cut response
+                time from ~35 seconds to under 7 seconds.
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- Selected Projects Ledger -->
+      <section class="section" id="projects" aria-labelledby="projects-heading">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title" id="projects-heading">Selected work</h2>
+              <p class="section-intro">
+                Production systems and backend architectures. Select any row to inspect
+                its structure, trade-offs, and stack.
+              </p>
+            </div>
+            <div class="filter-bar" role="tablist" aria-label="Filter projects by domain" id="filter-bar">
+              <!-- Populated from data/portfolio.js -->
+            </div>
+          </div>
+
+          <div class="projects-ledger" id="projects-ledger" role="region" aria-live="polite">
+            <!-- Populated from data/portfolio.js -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Experience Chronological Ledger -->
+      <section class="section" id="experience" aria-labelledby="experience-heading">
+        <div class="container">
+          <div class="section-head section-head-simple">
+            <h2 class="section-title" id="experience-heading">Experience</h2>
+            <p class="section-intro">
+              Applied AI backend work paired with production cross-platform delivery.
+            </p>
+          </div>
+
+          <div class="experience-ledger" id="experience-ledger">
+            <!-- Populated from data/portfolio.js -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Capabilities & Education -->
+      <section class="section section-last" id="stack" aria-labelledby="stack-heading">
+        <div class="container capabilities-layout">
+          <div>
+            <h2 class="section-title" id="stack-heading">Technical capabilities</h2>
+            <p class="section-intro">
+              Tools and architectural patterns I use across backend APIs, data layers,
+              and agent workflows.
+            </p>
+            <dl class="capability-list" id="capability-list">
+              <!-- Populated from data/portfolio.js -->
+            </dl>
+          </div>
+
+          <aside class="education-col" aria-labelledby="education-heading">
+            <h2 class="section-title section-title-sm" id="education-heading">Education</h2>
+            <div class="education-entry" id="education-entry">
+              <!-- Populated from data/portfolio.js -->
+            </div>
+
+            <div class="availability-block">
+              <h3 class="availability-title">Current focus</h3>
+              <p class="availability-copy" id="availability-copy">
+                Open to backend, applied AI, and full-stack product engineering roles.
+              </p>
+              <p class="availability-meta" id="availability-meta">
+                Based in Jammu, India. Available for remote and on-site engineering teams.
+              </p>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <!-- Contact Band -->
+    <footer class="site-footer" id="contact">
+      <div class="container footer-inner">
+        <div class="footer-top">
+          <div class="footer-lead">
+            <h2 class="footer-title">Have a backend or AI system worth building?</h2>
+            <p class="footer-copy">
+              Reach out directly by email or connect on GitHub and LinkedIn.
+            </p>
+          </div>
+
+          <div class="footer-contact">
+            <a
+              class="footer-email"
+              id="footer-email"
+              href="mailto:pushp.hans.official@gmail.com"
+            >
+              pushp.hans.official@gmail.com
+            </a>
+            <div class="footer-actions">
+              <button
+                class="btn btn-light"
+                type="button"
+                id="footer-copy-email"
+                data-copy-email
+              >
+                Copy email
+              </button>
+              <a class="footer-phone" id="footer-phone" href="tel:+916006581286">
+                +91-6006581286
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <p class="footer-note" id="footer-copyright">Pushp Hans. Built as a zero-dependency static site.</p>
+          <div class="footer-links">
+            <a
+              id="footer-github"
+              href="https://github.com/pushphans"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              GitHub
+            </a>
+            <a
+              id="footer-linkedin"
+              href="https://linkedin.com/in/pushphans"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              LinkedIn
+            </a>
+            <button type="button" class="footer-text-btn" id="print-cv">
+              Print page
+            </button>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <script src="./data/portfolio.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
