@@ -5,44 +5,38 @@
   if (!data) return;
 
   const state = {
-    activeCategory: "all",
-    openProjectId:
-      (data.projects.find((p) => p.defaultOpen) || data.projects[0] || {}).id || null,
+    category: "all",
+    activeProjectId: null,
+    modalView: "art",
     toastTimer: null,
+    lastFocused: null,
   };
 
-  /* ---------- Utilities ---------- */
+  /* ---------- Helpers ---------- */
   function el(tag, attrs, children) {
     const node = document.createElement(tag);
     if (attrs) {
       Object.entries(attrs).forEach(([k, v]) => {
         if (v === null || v === undefined || v === false) return;
-        if (k === "className") {
-          node.className = v;
-        } else if (k === "text") {
-          node.textContent = v;
-        } else if (k.startsWith("data-")) {
-          node.setAttribute(k, String(v));
-        } else if (v === true) {
-          node.setAttribute(k, "");
-        } else {
-          node.setAttribute(k, String(v));
-        }
+        if (k === "className") node.className = v;
+        else if (k === "text") node.textContent = v;
+        else if (v === true) node.setAttribute(k, "");
+        else node.setAttribute(k, String(v));
       });
     }
     if (children) {
-      (Array.isArray(children) ? children : [children]).forEach((child) => {
-        if (child === null || child === undefined || child === false) return;
-        node.appendChild(typeof child === "string" ? document.createTextNode(child) : child);
+      (Array.isArray(children) ? children : [children]).forEach((c) => {
+        if (c === null || c === undefined || c === false) return;
+        node.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
       });
     }
     return node;
   }
 
-  function showToast(message) {
+  function showToast(msg) {
     const toast = document.getElementById("toast");
     if (!toast) return;
-    toast.textContent = message;
+    toast.textContent = msg;
     toast.hidden = false;
     window.clearTimeout(state.toastTimer);
     state.toastTimer = window.setTimeout(() => {
@@ -50,143 +44,170 @@
     }, 2400);
   }
 
-  /* ---------- Profile binding ---------- */
-  function bindProfile() {
-    const p = data.profile;
-    document.getElementById("brand-name").textContent = p.name;
-    document.getElementById("hero-role").textContent = `${p.role} (${p.focus})`;
-    document.getElementById("hero-summary").textContent = p.summary;
-    document.getElementById("hero-location").textContent = p.location;
-    document.getElementById("availability-copy").textContent = p.availability;
-    document.getElementById("availability-meta").textContent =
-      `Based in ${p.location}. Available for remote and on-site engineering teams.`;
-
-    const ghIds = ["hero-github", "footer-github"];
-    ghIds.forEach((id) => {
-      const node = document.getElementById(id);
-      if (node && p.github) node.href = p.github;
-    });
-
-    const liIds = ["hero-linkedin", "footer-linkedin"];
-    liIds.forEach((id) => {
-      const node = document.getElementById(id);
-      if (node && p.linkedin) node.href = p.linkedin;
-    });
-
-    const emailNode = document.getElementById("footer-email");
-    if (emailNode) {
-      emailNode.textContent = p.email;
-      emailNode.href = `mailto:${p.email}`;
+  /* ---------- Bespoke Dark Isometric Artwork (Fallback + Animated Covers) ---------- */
+  function coverArtSvg(kind) {
+    if (kind === "corpassist") {
+      return `<svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CorpAssist modular monolith visual">
+        <defs>
+          <radialGradient id="ca-glow" cx="50%" cy="46%" r="55%">
+            <stop offset="0%" stop-color="#D6AB56" stop-opacity="0.16"/>
+            <stop offset="55%" stop-color="#7B96BF" stop-opacity="0.06"/>
+            <stop offset="100%" stop-color="#05070A" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="ca-slab" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#202834" stop-opacity="0.92"/>
+            <stop offset="100%" stop-color="#0C1016" stop-opacity="0.96"/>
+          </linearGradient>
+          <linearGradient id="ca-glass" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#D6AB56" stop-opacity="0.22"/>
+            <stop offset="100%" stop-color="#131922" stop-opacity="0.88"/>
+          </linearGradient>
+        </defs>
+        <rect width="640" height="400" fill="#06080B"/>
+        <rect width="640" height="400" fill="url(#ca-glow)"/>
+        <g opacity="0.14" stroke="#9BA8B8" stroke-width="0.6">
+          <path d="M80 280 L320 140 L560 280 L320 420 Z" fill="none"/>
+          <path d="M140 280 L320 175 L500 280" fill="none"/>
+          <path d="M200 280 L320 210 L440 280" fill="none"/>
+        </g>
+        <!-- Outer titanium monolith frame -->
+        <g class="float-layer">
+          <polygon points="320,82 496,178 320,274 144,178" fill="url(#ca-slab)" stroke="rgba(243,245,248,0.18)" stroke-width="1.2"/>
+          <polygon points="144,178 320,274 320,298 144,202" fill="#0B0F15" stroke="rgba(243,245,248,0.1)"/>
+          <polygon points="496,178 320,274 320,298 496,202" fill="#0F141C" stroke="rgba(243,245,248,0.12)"/>
+          <!-- Inner nested module slabs -->
+          <polygon points="212,178 320,119 378,151 270,210" fill="#141A24" stroke="rgba(243,245,248,0.22)" stroke-width="1"/>
+          <polygon points="282,216 390,157 428,178 320,237" fill="url(#ca-glass)" stroke="rgba(214,171,86,0.6)" stroke-width="1.2"/>
+          <polygon points="236,154 320,108 352,126 268,172" fill="#10151D" stroke="rgba(214,171,86,0.38)" stroke-width="1"/>
+        </g>
+        <!-- Upper floating RAG/vector layer -->
+        <g class="float-layer-delay">
+          <polygon points="320,56 444,124 320,192 196,124" fill="rgba(18,24,33,0.45)" stroke="rgba(214,171,86,0.42)" stroke-width="1"/>
+          <circle cx="320" cy="124" r="5" fill="#D6AB56"/>
+          <circle cx="256" cy="124" r="3" fill="#C7D5E8" opacity="0.8"/>
+          <circle cx="384" cy="124" r="3" fill="#C7D5E8" opacity="0.8"/>
+        </g>
+        <!-- Animated brass data traces -->
+        <path d="M210 250 L270 216 M320 274 L320 237 M430 250 L370 216" stroke="rgba(214,171,86,0.25)" stroke-width="1.2"/>
+        <path d="M120 310 L320 200 L520 310" fill="none" stroke="#D6AB56" stroke-width="1.5" opacity="0.8" class="pulse-dash"/>
+        <circle cx="320" cy="298" r="3" fill="#D6AB56" opacity="0.8"/>
+      </svg>`;
     }
 
-    const phoneNode = document.getElementById("footer-phone");
-    if (phoneNode) {
-      phoneNode.textContent = p.phone;
-      phoneNode.href = `tel:${p.phone.replace(/[^+\d]/g, "")}`;
+    if (kind === "orderguard") {
+      return `<svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OrderGuard microservices visual">
+        <defs>
+          <radialGradient id="og-glow" cx="50%" cy="48%" r="55%">
+            <stop offset="0%" stop-color="#D6AB56" stop-opacity="0.16"/>
+            <stop offset="100%" stop-color="#05070A" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="640" height="400" fill="#06080B"/>
+        <rect width="640" height="400" fill="url(#og-glow)"/>
+        <rect x="164" y="92" width="76" height="224" rx="4" fill="#131922" stroke="rgba(243,245,248,0.22)" stroke-width="1.2"/>
+        <rect x="178" y="108" width="48" height="192" rx="2" fill="#090C11" stroke="rgba(243,245,248,0.1)"/>
+        <rect x="400" y="92" width="76" height="224" rx="4" fill="#131922" stroke="rgba(243,245,248,0.22)" stroke-width="1.2"/>
+        <rect x="414" y="108" width="48" height="192" rx="2" fill="#090C11" stroke="rgba(243,245,248,0.1)"/>
+        <line x1="240" y1="160" x2="400" y2="160" stroke="rgba(214,171,86,0.45)" stroke-width="1.4"/>
+        <line x1="240" y1="196" x2="400" y2="196" stroke="rgba(214,171,86,0.45)" stroke-width="1.4"/>
+        <line x1="240" y1="160" x2="400" y2="160" stroke="#E4BF74" stroke-width="2" class="pulse-dash"/>
+        <line x1="240" y1="196" x2="400" y2="196" stroke="#C7D5E8" stroke-width="1.8" class="pulse-dash-slow"/>
+      </svg>`;
     }
 
-    const resumeLink = document.getElementById("hero-resume-link");
-    if (resumeLink && p.resumeUrl) {
-      resumeLink.href = p.resumeUrl;
-      resumeLink.hidden = false;
+    if (kind === "voice-crm") {
+      return `<svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Voice and CRM assistant acoustic visual">
+        <defs>
+          <radialGradient id="vc-glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#D6AB56" stop-opacity="0.22"/>
+            <stop offset="48%" stop-color="#9BB1CF" stop-opacity="0.06"/>
+            <stop offset="100%" stop-color="#05070A" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="640" height="400" fill="#06080B"/>
+        <rect width="640" height="400" fill="url(#vc-glow)"/>
+        <g fill="none" stroke="rgba(243,245,248,0.12)" stroke-width="1.1">
+          <circle cx="320" cy="200" r="168"/>
+          <circle cx="320" cy="200" r="138"/>
+          <circle cx="320" cy="200" r="108" class="breathe-ring"/>
+          <circle cx="320" cy="200" r="78"/>
+          <circle cx="320" cy="200" r="48"/>
+        </g>
+        <!-- Brass guardrail arc -->
+        <path d="M210 120 A138 138 0 0 1 452 242" fill="none" stroke="#D6AB56" stroke-width="2.2" stroke-linecap="round" opacity="0.88"/>
+        <path d="M182 222 A138 138 0 0 1 320 62" fill="none" stroke="#C7D5E8" stroke-width="1.2" opacity="0.55" class="pulse-dash-slow"/>
+        <!-- Subtle inner sound bars -->
+        <g fill="#D6AB56" opacity="0.9">
+          <rect x="292" y="188" width="4" height="24" rx="2"/>
+          <rect x="304" y="172" width="4" height="56" rx="2"/>
+          <rect x="318" y="160" width="4" height="80" rx="2"/>
+          <rect x="332" y="176" width="4" height="48" rx="2"/>
+          <rect x="344" y="190" width="4" height="20" rx="2"/>
+        </g>
+      </svg>`;
     }
 
-    const year = new Date().getFullYear();
-    document.getElementById("footer-copyright").textContent =
-      `${p.name}, ${year}. Static portfolio hosted without a build step.`;
+    if (kind === "pharma-b2b") {
+      return `<svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="B2B pharmaceutical mobile app visual">
+        <defs>
+          <radialGradient id="pb-glow" cx="55%" cy="48%" r="54%">
+            <stop offset="0%" stop-color="#B7C9E2" stop-opacity="0.14"/>
+            <stop offset="60%" stop-color="#D6AB56" stop-opacity="0.06"/>
+            <stop offset="100%" stop-color="#05070A" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="pb-device" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#1E2530"/>
+            <stop offset="100%" stop-color="#0C1016"/>
+          </linearGradient>
+        </defs>
+        <rect width="640" height="400" fill="#06080B"/>
+        <rect width="640" height="400" fill="url(#pb-glow)"/>
+        <g class="float-layer">
+          <!-- Frosted dark device monolith -->
+          <rect x="236" y="70" width="168" height="260" rx="22" fill="url(#pb-device)" stroke="rgba(243,245,248,0.2)" stroke-width="1.3"/>
+          <rect x="248" y="84" width="144" height="232" rx="14" fill="#0A0E14" stroke="rgba(243,245,248,0.08)"/>
+          <line x1="296" y1="98" x2="344" y2="98" stroke="rgba(243,245,248,0.2)" stroke-width="3" stroke-linecap="round"/>
+          <!-- Clean minimalist geometric cards inside screen -->
+          <rect x="266" y="122" width="108" height="44" rx="6" fill="rgba(214,171,86,0.1)" stroke="rgba(214,171,86,0.42)" stroke-width="1"/>
+          <rect x="266" y="178" width="108" height="32" rx="5" fill="rgba(243,245,248,0.04)" stroke="rgba(243,245,248,0.1)"/>
+          <rect x="266" y="220" width="50" height="50" rx="5" fill="rgba(243,245,248,0.04)" stroke="rgba(243,245,248,0.1)"/>
+          <rect x="324" y="220" width="50" height="50" rx="5" fill="rgba(243,245,248,0.04)" stroke="rgba(243,245,248,0.1)"/>
+        </g>
+        <!-- Precision orbital nodes -->
+        <g fill="none" stroke="rgba(214,171,86,0.26)" stroke-width="1.1">
+          <ellipse cx="320" cy="200" rx="212" ry="72" transform="rotate(-14 320 200)"/>
+        </g>
+        <ellipse cx="320" cy="200" rx="212" ry="72" transform="rotate(-14 320 200)" fill="none" stroke="#D6AB56" stroke-width="1.5" class="pulse-dash-slow"/>
+        <circle cx="132" cy="244" r="5" fill="#151B24" stroke="#D6AB56" stroke-width="1.5"/>
+        <circle cx="508" cy="154" r="5" fill="#151B24" stroke="#C7D5E8" stroke-width="1.5"/>
+      </svg>`;
+    }
+
+    return `<svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Project architectural visual">
+      <rect width="640" height="400" fill="#06080B"/>
+      <g class="float-layer">
+        <polygon points="320,96 472,180 320,264 168,180" fill="#131922" stroke="rgba(214,171,86,0.45)" stroke-width="1.2"/>
+        <polygon points="320,140 472,224 320,308 168,224" fill="rgba(16,21,29,0.8)" stroke="rgba(243,245,248,0.18)" stroke-width="1.1"/>
+      </g>
+      <path d="M168 180 L472 180" stroke="#D6AB56" stroke-width="1.5" class="pulse-dash"/>
+    </svg>`;
   }
 
-  /* ---------- Hero interactive latency schematic ---------- */
-  const PIPELINE_MODES = {
-    baseline: {
-      latency: "~35s",
-      label: "end-to-end response",
-      delta: "Before optimization",
-      caption:
-        "Earlier prompt chains and sequential tool calls produced ~35 second waits on complex database-backed requests.",
-      stages: {
-        prompt: { width: "86%", note: "Long serial prompt" },
-        tools: { width: "94%", note: "Sequential calls" },
-        guardrails: { width: "48%", note: "Blocking check" },
-        stream: { width: "62%", note: "Delayed final output" },
-      },
-    },
-    optimized: {
-      latency: "<7s",
-      label: "end-to-end response",
-      delta: "80% reduction",
-      caption:
-        "Refactored prompt pipelines and execution flows at Zonixsoft cut response time from ~35 seconds to under 7 seconds.",
-      stages: {
-        prompt: { width: "22%", note: "Streamlined" },
-        tools: { width: "28%", note: "Tighter execution" },
-        guardrails: { width: "14%", note: "Bounded checks" },
-        stream: { width: "16%", note: "Delivered fast" },
-      },
-    },
-  };
-
-  function setupPipelineSwitch() {
-    const plate = document.getElementById("pipeline-plate");
-    const buttons = document.querySelectorAll("[data-pipeline-mode]");
-    const latencyEl = document.getElementById("pipeline-latency");
-    const labelEl = document.getElementById("pipeline-latency-label");
-    const deltaEl = document.getElementById("pipeline-delta");
-    const captionEl = document.getElementById("plate-caption");
-
-    function applyMode(modeKey) {
-      const cfg = PIPELINE_MODES[modeKey];
-      if (!cfg) return;
-      plate.setAttribute("data-mode", modeKey);
-      latencyEl.textContent = cfg.latency;
-      labelEl.textContent = cfg.label;
-      deltaEl.textContent = cfg.delta;
-      captionEl.textContent = cfg.caption;
-
-      buttons.forEach((btn) => {
-        const active = btn.getAttribute("data-pipeline-mode") === modeKey;
-        btn.classList.toggle("is-active", active);
-        btn.setAttribute("aria-pressed", String(active));
-      });
-
-      Object.entries(cfg.stages).forEach(([key, stage]) => {
-        const row = plate.querySelector(`[data-stage="${key}"]`);
-        if (!row) return;
-        const bar = row.querySelector(".stage-bar");
-        const note = row.querySelector("[data-stage-note]");
-        if (bar) bar.style.width = stage.width;
-        if (note) note.textContent = stage.note;
-      });
-    }
-
-    buttons.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        applyMode(btn.getAttribute("data-pipeline-mode"));
-      });
-    });
-
-    applyMode("optimized");
-  }
-
-  /* ---------- Bespoke SVG architecture diagrams ---------- */
-  function diagramMarkup(kind) {
+  /* ---------- Dark System Architecture Diagrams (inside Modal -> Architecture) ---------- */
+  function archDiagramSvg(kind) {
     const box = (x, y, w, h, title, sub, accent) => {
-      const stroke = accent ? "#1B4DFF" : "#15222E";
-      const fill = accent ? "#E8EEFF" : "#FFFFFF";
-      const titleY = sub ? y + h / 2 - 4 : y + h / 2 + 4;
-      const subY = y + h / 2 + 12;
+      const stroke = accent ? "#D6AB56" : "rgba(243,245,248,0.28)";
+      const fill = accent ? "rgba(214,171,86,0.12)" : "#11161E";
+      const ty = sub ? y + h / 2 - 4 : y + h / 2 + 4;
+      const sy = y + h / 2 + 12;
       return `
-        <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${fill}" stroke="${stroke}" stroke-width="${accent ? 1.5 : 1.25}"/>
-        <text x="${x + w / 2}" y="${titleY}" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="11.2" font-weight="600" fill="#15222E">${title}</text>
-        ${sub ? `<text x="${x + w / 2}" y="${subY}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="#4E5E6D">${sub}</text>` : ""}
+        <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${fill}" stroke="${stroke}" stroke-width="${accent ? 1.5 : 1.15}"/>
+        <text x="${x + w / 2}" y="${ty}" text-anchor="middle" font-family="Instrument Sans, sans-serif" font-size="11.5" font-weight="600" fill="#F3F5F8">${title}</text>
+        ${sub ? `<text x="${x + w / 2}" y="${sy}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="#9BA6B4">${sub}</text>` : ""}
       `;
     };
-
-    const line = (x1, y1, x2, y2, accent) =>
-      `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${accent ? "#1B4DFF" : "#6D7F91"}" stroke-width="1.35"/>`;
-
-    const arrowHead = (x, y, dir, accent) => {
-      const c = accent ? "#1B4DFF" : "#6D7F91";
+    const arrow = (x, y, dir, accent) => {
+      const c = accent ? "#D6AB56" : "#758294";
       if (dir === "right") return `<polygon points="${x},${y} ${x - 6},${y - 3.5} ${x - 6},${y + 3.5}" fill="${c}"/>`;
       if (dir === "left") return `<polygon points="${x},${y} ${x + 6},${y - 3.5} ${x + 6},${y + 3.5}" fill="${c}"/>`;
       if (dir === "down") return `<polygon points="${x},${y} ${x - 3.5},${y - 6} ${x + 3.5},${y - 6}" fill="${c}"/>`;
@@ -194,378 +215,731 @@
     };
 
     if (kind === "monolith") {
-      return {
-        label: "Modular monolith topology",
-        tag: "FastAPI + LangGraph",
-        svg: `<svg viewBox="0 0 420 238" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CorpAssist modular monolith architecture diagram">
-          <rect x="8" y="66" width="404" height="84" rx="4" fill="none" stroke="#9FB0C1" stroke-dasharray="4 4"/>
-          <text x="16" y="80" font-family="IBM Plex Mono, monospace" font-size="8.8" fill="#4E5E6D">single deployable FastAPI service</text>
-          ${box(142, 10, 136, 42, "Client & SSE", "JWT access / refresh", false)}
-          ${line(210, 52, 210, 92, true)}${arrowHead(210, 92, "down", true)}
-          ${box(22, 92, 112, 46, "HR / IT Modules", "repository layer", false)}
-          ${box(154, 92, 112, 46, "LangGraph Tools", "HITL + state", true)}
-          ${box(286, 92, 112, 46, "Background Jobs", "async tasks", false)}
-          ${line(134, 115, 154, 115, false)}${line(266, 115, 286, 115, false)}
-          <path d="M78 138 V158 H114 V178" fill="none" stroke="#6D7F91" stroke-width="1.35"/>${arrowHead(114, 178, "down", false)}
-          ${line(210, 138, 210, 158, true)}<path d="M210 158 H160 V178" fill="none" stroke="#1B4DFF" stroke-width="1.35"/>${arrowHead(160, 178, "down", true)}
-          <path d="M342 138 V158 H306 V178" fill="none" stroke="#6D7F91" stroke-width="1.35"/>${arrowHead(306, 178, "down", false)}
-          ${box(22, 178, 178, 46, "PostgreSQL + pgvector", "selectinload + vectors", false)}
-          ${box(220, 178, 178, 46, "Redis Cache-Aside", "write-time invalidation", false)}
-        </svg>`,
-      };
+      return `<svg viewBox="0 0 460 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CorpAssist architecture diagram">
+        <rect x="16" y="74" width="428" height="86" rx="8" fill="none" stroke="rgba(243,245,248,0.2)" stroke-dasharray="4 4"/>
+        <text x="28" y="90" font-family="IBM Plex Mono, monospace" font-size="9" fill="#8A97A8">FastAPI modular monolith</text>
+        ${box(156, 12, 148, 44, "Client & SSE Stream", "JWT access / refresh", false)}
+        <line x1="230" y1="56" x2="230" y2="100" stroke="#D6AB56" stroke-width="1.4"/>${arrow(230, 100, "down", true)}
+        ${box(32, 100, 120, 48, "HR / IT Modules", "repository layer", false)}
+        ${box(170, 100, 120, 48, "LangGraph Tools", "HITL + state", true)}
+        ${box(308, 100, 120, 48, "Background Tasks", "async execution", false)}
+        <line x1="152" y1="124" x2="170" y2="124" stroke="#758294" stroke-width="1.2"/>
+        <line x1="290" y1="124" x2="308" y2="124" stroke="#758294" stroke-width="1.2"/>
+        <path d="M92 148 V170 H130 V190" fill="none" stroke="#758294" stroke-width="1.3"/>${arrow(130, 190, "down", false)}
+        <path d="M230 148 V170 H175 V190" fill="none" stroke="#D6AB56" stroke-width="1.3"/>${arrow(175, 190, "down", true)}
+        <path d="M368 148 V170 H330 V190" fill="none" stroke="#758294" stroke-width="1.3"/>${arrow(330, 190, "down", false)}
+        ${box(32, 190, 190, 48, "PostgreSQL + pgvector", "selectinload + policy RAG", false)}
+        ${box(238, 190, 190, 48, "Redis Cache-Aside", "write-time invalidation", false)}
+      </svg>`;
     }
 
     if (kind === "microservices") {
-      return {
-        label: "Service isolation topology",
-        tag: "REST + Celery",
-        svg: `<svg viewBox="0 0 420 234" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OrderGuard microservices architecture diagram">
-          ${box(18, 20, 156, 52, "Commerce Service", "idempotent refunds", false)}
-          ${box(246, 20, 156, 52, "AI Dispute Service", "supervisor / worker", true)}
-          ${line(174, 46, 246, 46, true)}${arrowHead(246, 46, "right", true)}
-          <text x="210" y="38" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.6" fill="#1B4DFF">HTTPX retry</text>
-          ${line(96, 72, 96, 108, false)}${arrowHead(96, 108, "down", false)}
-          ${line(324, 72, 324, 108, true)}${arrowHead(324, 108, "down", true)}
-          ${box(18, 108, 156, 46, "Order Database", "isolated store", false)}
-          ${box(246, 108, 156, 46, "Qdrant Vector DB", "policy RAG", true)}
-          <path d="M96 154 V167 H110 V178" fill="none" stroke="#6D7F91" stroke-width="1.35"/>${arrowHead(110, 178, "down", false)}
-          <path d="M324 154 V167 H310 V178" fill="none" stroke="#6D7F91" stroke-width="1.35"/>${arrowHead(310, 178, "down", false)}
-          ${box(18, 178, 180, 44, "Redis", "cache + rate limits", false)}
-          ${box(222, 178, 180, 44, "Celery Workers", "ingest + refund status", false)}
-        </svg>`,
-      };
+      return `<svg viewBox="0 0 460 246" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OrderGuard microservices diagram">
+        ${box(28, 22, 166, 52, "Commerce Service", "idempotent refunds", false)}
+        ${box(266, 22, 166, 52, "AI Dispute Service", "supervisor / worker", true)}
+        <line x1="194" y1="48" x2="266" y2="48" stroke="#D6AB56" stroke-width="1.5"/>${arrow(266, 48, "right", true)}
+        <text x="230" y="38" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.8" fill="#E4BF74">HTTPX retry</text>
+        <line x1="111" y1="74" x2="111" y2="114" stroke="#758294" stroke-width="1.3"/>${arrow(111, 114, "down", false)}
+        <line x1="349" y1="74" x2="349" y2="114" stroke="#D6AB56" stroke-width="1.3"/>${arrow(349, 114, "down", true)}
+        ${box(28, 114, 166, 48, "Order Database", "isolated store", false)}
+        ${box(266, 114, 166, 48, "Qdrant Vector DB", "policy RAG", true)}
+        <path d="M111 162 V176 H125 V188" fill="none" stroke="#758294" stroke-width="1.3"/>${arrow(125, 188, "down", false)}
+        <path d="M349 162 V176 H335 V188" fill="none" stroke="#758294" stroke-width="1.3"/>${arrow(335, 188, "down", false)}
+        ${box(28, 188, 194, 46, "Redis", "cache + rate limiting", false)}
+        ${box(238, 188, 194, 46, "Celery Workers", "ingest + refund status", false)}
+      </svg>`;
     }
 
     if (kind === "voice-agent") {
-      return {
-        label: "Guarded tool loop",
-        tag: "CRM assistant",
-        svg: `<svg viewBox="0 0 420 206" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Multi-Agent Voice and CRM Assistant flow diagram">
-          ${box(18, 26, 110, 48, "Voice / Chat", "user session", false)}
-          ${line(128, 50, 154, 50, true)}${arrowHead(154, 50, "right", true)}
-          ${box(154, 26, 112, 48, "LangGraph Flow", "session state", true)}
-          ${line(266, 50, 292, 50, true)}${arrowHead(292, 50, "right", true)}
-          ${box(292, 26, 110, 48, "Guardrails", "bounded checks", false)}
-          ${line(347, 74, 347, 124, false)}${arrowHead(347, 124, "down", false)}
-          ${box(18, 124, 176, 52, "Application Data", "verified CRM records", false)}
-          ${box(226, 124, 176, 52, "Guarded Backend Tools", "FastAPI action layer", true)}
-          ${line(226, 150, 194, 150, false)}${arrowHead(194, 150, "left", false)}
-        </svg>`,
-      };
+      return `<svg viewBox="0 0 460 218" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Voice and CRM assistant architecture">
+        ${box(24, 30, 120, 50, "Voice / Chat", "user session", false)}
+        <line x1="144" y1="55" x2="170" y2="55" stroke="#D6AB56" stroke-width="1.4"/>${arrow(170, 55, "right", true)}
+        ${box(170, 30, 120, 50, "LangGraph Flow", "session state", true)}
+        <line x1="290" y1="55" x2="316" y2="55" stroke="#D6AB56" stroke-width="1.4"/>${arrow(316, 55, "right", true)}
+        ${box(316, 30, 120, 50, "Guardrails", "bounded checks", false)}
+        <line x1="376" y1="80" x2="376" y2="132" stroke="#758294" stroke-width="1.3"/>${arrow(376, 132, "down", false)}
+        ${box(24, 132, 190, 54, "Application Data", "verified CRM records", false)}
+        ${box(246, 132, 190, 54, "Guarded Backend Tools", "FastAPI action layer", true)}
+        <line x1="246" y1="159" x2="214" y2="159" stroke="#758294" stroke-width="1.3"/>${arrow(214, 159, "left", false)}
+      </svg>`;
     }
 
     if (kind === "mobile-b2b") {
-      return {
-        label: "Client delivery flow",
-        tag: "Flutter B2B",
-        svg: `<svg viewBox="0 0 420 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="B2B pharmaceutical mobile application architecture diagram">
-          ${box(18, 68, 110, 54, "Flutter App", "role-based UI", true)}
-          ${line(128, 95, 154, 95, true)}${arrowHead(154, 95, "right", true)}
-          ${box(154, 68, 112, 54, "REST APIs", "auth + workflows", false)}
-          <path d="M266 84 H280 V55 H292" fill="none" stroke="#6D7F91" stroke-width="1.35"/>${arrowHead(292, 55, "right", false)}
-          <path d="M266 106 H280 V135 H292" fill="none" stroke="#6D7F91" stroke-width="1.35"/>${arrowHead(292, 135, "right", false)}
-          ${box(292, 30, 110, 50, "B2B Operations", "pharma flows", false)}
-          ${box(292, 110, 110, 50, "Release Pipeline", "prod release", false)}
-        </svg>`,
-      };
+      return `<svg viewBox="0 0 460 202" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="B2B pharmaceutical app architecture">
+        ${box(24, 74, 120, 54, "Flutter Client", "role-based UI", true)}
+        <line x1="144" y1="101" x2="170" y2="101" stroke="#D6AB56" stroke-width="1.4"/>${arrow(170, 101, "right", true)}
+        ${box(170, 74, 120, 54, "REST APIs", "auth + workflows", false)}
+        <path d="M290 90 H304 V58 H316" fill="none" stroke="#758294" stroke-width="1.3"/>${arrow(316, 58, "right", false)}
+        <path d="M290 112 H304 V144 H316" fill="none" stroke="#758294" stroke-width="1.3"/>${arrow(316, 144, "right", false)}
+        ${box(316, 32, 120, 52, "B2B Operations", "pharma flows", false)}
+        ${box(316, 118, 120, 52, "Production Deploy", "shipped release", false)}
+      </svg>`;
     }
 
-    return {
-      label: "System overview",
-      tag: "architecture",
-      svg: `<svg viewBox="0 0 420 176" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Project architecture diagram">
-        ${box(18, 62, 108, 48, "Interface", "client / API", false)}
-        ${line(126, 86, 154, 86, true)}${arrowHead(154, 86, "right", true)}
-        ${box(156, 62, 108, 48, "Core Service", "business logic", true)}
-        ${line(264, 86, 292, 86, false)}${arrowHead(292, 86, "right", false)}
-        ${box(294, 62, 108, 48, "Data / AI", "persistent layer", false)}
-      </svg>`,
-    };
+    return `<svg viewBox="0 0 460 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Project architecture">
+      ${box(24, 64, 120, 52, "Client", "interface", false)}
+      <line x1="144" y1="90" x2="170" y2="90" stroke="#D6AB56" stroke-width="1.4"/>${arrow(170, 90, "right", true)}
+      ${box(170, 64, 120, 52, "Core Service", "FastAPI / logic", true)}
+      <line x1="290" y1="90" x2="316" y2="90" stroke="#758294" stroke-width="1.3"/>${arrow(316, 90, "right", false)}
+      ${box(316, 64, 120, 52, "Data / AI", "storage + models", false)}
+    </svg>`;
   }
 
-  /* ---------- Filters & Projects Ledger ---------- */
-  function countForCategory(catId) {
-    if (catId === "all") return data.projects.length;
-    return data.projects.filter((p) => (p.categories || []).includes(catId)).length;
+  /* ---------- Profile binding ---------- */
+  function bindProfile() {
+    const p = data.profile;
+    document.getElementById("brand-name").textContent = p.name;
+    document.getElementById("availability-label").textContent = p.availabilityLabel;
+    document.getElementById("hero-role").textContent = `${p.role} — ${p.focus}`;
+    document.getElementById("hero-headline").textContent = p.headline;
+    document.getElementById("hero-summary").textContent = p.summary;
+    document.getElementById("meta-location").textContent = p.location;
+
+    if (p.heroImage) {
+      const heroImg = document.getElementById("hero-backdrop-img");
+      if (heroImg) {
+        heroImg.src = p.heroImage;
+        heroImg.hidden = false;
+      }
+    }
+
+    ["hero-github", "footer-github"].forEach((id) => {
+      const n = document.getElementById(id);
+      if (n && p.github) n.href = p.github;
+    });
+    ["hero-linkedin", "footer-linkedin"].forEach((id) => {
+      const n = document.getElementById(id);
+      if (n && p.linkedin) n.href = p.linkedin;
+    });
+
+    const emailNode = document.getElementById("footer-email");
+    emailNode.textContent = p.email;
+    emailNode.href = `mailto:${p.email}`;
+
+    const phoneNode = document.getElementById("footer-phone");
+    phoneNode.textContent = p.phone;
+    phoneNode.href = `tel:${p.phone.replace(/[^+\d]/g, "")}`;
+
+    const resumeBtn = document.getElementById("hero-resume-btn");
+    if (resumeBtn && p.resumeUrl) {
+      resumeBtn.href = p.resumeUrl;
+      resumeBtn.hidden = false;
+    }
+
+    const proof = document.getElementById("proof-strip");
+    proof.textContent = "";
+    (p.proofStrip || []).forEach((item) => {
+      proof.appendChild(
+        el("div", { className: "proof-item" }, [
+          el("span", { className: "proof-value", text: item.value }),
+          el("span", { className: "proof-label", text: item.label }),
+        ])
+      );
+    });
+
+    document.getElementById("footer-copy").textContent =
+      `${p.name}, ${new Date().getFullYear()}. Static portfolio ready for Cloudflare Pages, Netlify & Render.`;
+  }
+
+  /* ---------- Ambient Hero Flow Canvas ---------- */
+  function setupHeroCanvas() {
+    const canvas = document.getElementById("hero-canvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let rafId = null;
+    let visible = true;
+    const mouse = { x: 0.72, y: 0.42, tx: 0.72, ty: 0.42 };
+
+    const tracks = [
+      { y1: 0.24, y2: 0.16, y3: 0.28, color: "rgba(214,171,86,0.22)", pulse: 0.9, speed: 0.00018, offset: 0.1 },
+      { y1: 0.38, y2: 0.46, y3: 0.32, color: "rgba(186,208,240,0.14)", pulse: 0.65, speed: 0.00014, offset: 0.45 },
+      { y1: 0.54, y2: 0.36, y3: 0.56, color: "rgba(214,171,86,0.16)", pulse: 0.75, speed: 0.00016, offset: 0.72 },
+      { y1: 0.68, y2: 0.62, y3: 0.74, color: "rgba(186,208,240,0.12)", pulse: 0.5, speed: 0.00012, offset: 0.28 },
+      { y1: 0.80, y2: 0.70, y3: 0.66, color: "rgba(214,171,86,0.12)", pulse: 0.55, speed: 0.00015, offset: 0.88 },
+    ];
+
+    function resize() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = rect.width;
+      height = rect.height;
+      canvas.width = Math.max(1, Math.floor(width * dpr));
+      canvas.height = Math.max(1, Math.floor(height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function cubicPoint(p0, p1, p2, p3, t) {
+      const mt = 1 - t;
+      return (
+        mt * mt * mt * p0 +
+        3 * mt * mt * t * p1 +
+        3 * mt * t * t * p2 +
+        t * t * t * p3
+      );
+    }
+
+    function draw(time) {
+      ctx.clearRect(0, 0, width, height);
+      mouse.x += (mouse.tx - mouse.x) * 0.04;
+      mouse.y += (mouse.ty - mouse.y) * 0.04;
+
+      const shiftX = (mouse.x - 0.5) * 40;
+      const shiftY = (mouse.y - 0.5) * 28;
+      const startX = width * 0.36;
+
+      // Subtle perspective architectural grid on right half
+      ctx.strokeStyle = "rgba(243,245,248,0.032)";
+      ctx.lineWidth = 1;
+      const step = 64;
+      for (let x = startX; x < width + step; x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x + shiftX * 0.25, 0);
+        ctx.lineTo(x + shiftX * 0.25, height);
+        ctx.stroke();
+      }
+      for (let y = 0; y < height + step; y += step) {
+        ctx.beginPath();
+        ctx.moveTo(startX, y + shiftY * 0.25);
+        ctx.lineTo(width, y + shiftY * 0.25);
+        ctx.stroke();
+      }
+
+      // Routing paths & flowing warm-brass light pulses
+      tracks.forEach((tr) => {
+        const p0x = startX - 40;
+        const p0y = height * tr.y1;
+        const p1x = width * 0.58 + shiftX * 0.6;
+        const p1y = height * tr.y2 + shiftY * 0.8;
+        const p2x = width * 0.82 - shiftX * 0.3;
+        const p2y = height * tr.y3 - shiftY * 0.4;
+        const p3x = width + 20;
+        const p3y = height * (tr.y3 - 0.06);
+
+        ctx.beginPath();
+        ctx.moveTo(p0x, p0y);
+        ctx.bezierCurveTo(p1x, p1y, p2x, p2y, p3x, p3y);
+        ctx.strokeStyle = tr.color;
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+
+        // Moving pulse dot + soft glow
+        const t = reduced ? tr.offset : (time * tr.speed + tr.offset) % 1;
+        const px = cubicPoint(p0x, p1x, p2x, p3x, t);
+        const py = cubicPoint(p0y, p1y, p2y, p3y, t);
+
+        const g = ctx.createRadialGradient(px, py, 0, px, py, 24);
+        g.addColorStop(0, `rgba(228,191,116,${0.65 * tr.pulse})`);
+        g.addColorStop(1, "rgba(228,191,116,0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(px, py, 24, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#F5DFB0";
+        ctx.beginPath();
+        ctx.arc(px, py, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      if (!reduced && visible) {
+        rafId = window.requestAnimationFrame(draw);
+      }
+    }
+
+    resize();
+    window.addEventListener("resize", () => {
+      resize();
+      if (reduced) draw(0);
+    });
+
+    window.addEventListener(
+      "pointermove",
+      (e) => {
+        mouse.tx = e.clientX / Math.max(1, window.innerWidth);
+        mouse.ty = e.clientY / Math.max(1, window.innerHeight);
+      },
+      { passive: true }
+    );
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        visible = entries[0].isIntersecting;
+        if (visible && !reduced && !rafId) {
+          rafId = window.requestAnimationFrame(draw);
+        } else if (!visible && rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      },
+      { threshold: 0 }
+    );
+    io.observe(canvas.parentElement);
+
+    if (reduced) draw(0);
+    else rafId = window.requestAnimationFrame(draw);
+  }
+
+  /* ---------- Sliding Filter Tabs ---------- */
+  function countCat(id) {
+    if (id === "all") return data.projects.length;
+    return data.projects.filter((p) => (p.categories || []).includes(id)).length;
+  }
+
+  function updateFilterIndicator() {
+    const bar = document.getElementById("filter-tabs");
+    const indicator = document.getElementById("filter-indicator");
+    const active = bar.querySelector(".filter-tab.is-active");
+    if (!indicator || !active) return;
+    const barRect = bar.getBoundingClientRect();
+    const actRect = active.getBoundingClientRect();
+    indicator.style.width = `${actRect.width}px`;
+    indicator.style.transform = `translateX(${actRect.left - barRect.left}px)`;
   }
 
   function renderFilters() {
-    const bar = document.getElementById("filter-bar");
-    bar.textContent = "";
+    const bar = document.getElementById("filter-tabs");
+    bar.querySelectorAll(".filter-tab").forEach((b) => b.remove());
 
     data.categories.forEach((cat) => {
-      const count = countForCategory(cat.id);
+      const count = countCat(cat.id);
       if (cat.id !== "all" && count === 0) return;
 
-      const isActive = state.activeCategory === cat.id;
+      const isActive = state.category === cat.id;
       const btn = el(
         "button",
         {
           type: "button",
           role: "tab",
-          className: `filter-btn${isActive ? " is-active" : ""}`,
+          className: `filter-tab${isActive ? " is-active" : ""}`,
           "aria-selected": String(isActive),
-          "data-category": cat.id,
+          "data-cat": cat.id,
         },
-        [
-          cat.label,
-          el("span", { className: "filter-count", text: String(count) }),
-        ]
+        [cat.label, el("span", { className: "filter-count", text: String(count) })]
       );
 
       btn.addEventListener("click", () => {
-        state.activeCategory = cat.id;
-        const visible = getVisibleProjects();
-        if (!visible.some((p) => p.id === state.openProjectId)) {
-          state.openProjectId = visible[0] ? visible[0].id : null;
-        }
-        renderFilters();
+        if (state.category === cat.id) return;
+        state.category = cat.id;
+        bar.querySelectorAll(".filter-tab").forEach((t) => {
+          const active = t.getAttribute("data-cat") === cat.id;
+          t.classList.toggle("is-active", active);
+          t.setAttribute("aria-selected", String(active));
+        });
+        updateFilterIndicator();
         renderProjects();
       });
 
       bar.appendChild(btn);
     });
+
+    window.requestAnimationFrame(updateFilterIndicator);
   }
 
+  /* ---------- Project Showcase Cards ---------- */
   function getVisibleProjects() {
-    if (state.activeCategory === "all") return data.projects;
-    return data.projects.filter((p) => (p.categories || []).includes(state.activeCategory));
+    if (state.category === "all") return data.projects;
+    return data.projects.filter((p) => (p.categories || []).includes(state.category));
+  }
+
+  function externalIcon() {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("width", "12");
+    svg.setAttribute("height", "12");
+    svg.setAttribute("viewBox", "0 0 16 16");
+    svg.setAttribute("fill", "none");
+    svg.innerHTML =
+      '<path d="M5 11L11 5M6.5 5H11v4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>';
+    return svg;
   }
 
   function renderProjects() {
-    const ledger = document.getElementById("projects-ledger");
-    ledger.textContent = "";
+    const grid = document.getElementById("projects-grid");
+    grid.textContent = "";
 
-    const visible = getVisibleProjects();
-    if (visible.length === 0) {
-      ledger.appendChild(
-        el("p", {
-          className: "empty-state",
-          text: "No projects listed under this filter yet. Add entries inside data/portfolio.js to display them here.",
-        })
-      );
-      return;
-    }
-
-    visible.forEach((project) => {
-      const isOpen = state.openProjectId === project.id;
-      const panelId = `panel-${project.id}`;
-
-      const row = el("article", {
-        className: `project-row${isOpen ? " is-open" : ""}`,
-        "data-project-id": project.id,
+    const list = getVisibleProjects();
+    list.forEach((proj, idx) => {
+      const card = el("article", {
+        className: `project-card card-enter${proj.featured ? " is-featured" : ""}`,
+        tabindex: "0",
+        role: "button",
+        "aria-label": `Open ${proj.title} case study`,
       });
+      card.style.animationDelay = `${idx * 65}ms`;
 
-      const trigger = el(
-        "button",
-        {
-          type: "button",
-          className: "project-trigger",
-          "aria-expanded": String(isOpen),
-          "aria-controls": panelId,
-        },
-        [
-          el("span", { className: "project-name-wrap" }, [
-            el("span", { className: "project-name", text: project.title }),
-            el("span", { className: "project-subtitle", text: project.subtitle }),
-          ]),
-          el("span", { className: "project-scope", text: project.scope }),
-          el("span", { className: "project-year", text: project.year }),
-          el("span", {
-            className: "project-toggle-label",
-            text: isOpen ? "Collapse" : "Inspect",
-          }),
-        ]
-      );
-
-      trigger.addEventListener("click", () => {
-        state.openProjectId = state.openProjectId === project.id ? null : project.id;
-        renderProjects();
-      });
-
-      const linksContainer = el("div", { className: "project-links" });
-      if (project.links && project.links.github) {
-        linksContainer.appendChild(
-          el("a", {
-            className: "inline-link",
-            href: project.links.github,
-            target: "_blank",
-            rel: "noopener noreferrer",
-            text: "View source",
-          })
-        );
-      }
-      if (project.links && project.links.live) {
-        linksContainer.appendChild(
-          el("a", {
-            className: "inline-link",
-            href: project.links.live,
-            target: "_blank",
-            rel: "noopener noreferrer",
-            text: "Live demo",
-          })
-        );
-      }
-      if (linksContainer.children.length === 0 && project.visibilityNote) {
-        linksContainer.appendChild(
-          el("span", { className: "project-visibility", text: project.visibilityNote })
-        );
-      }
-
-      const leftCol = el("div", null, [
-        el("p", { className: "project-summary", text: project.summary }),
-        project.architectureNote
-          ? el("p", { className: "project-arch-note", text: project.architectureNote })
-          : null,
-        el(
-          "ul",
-          { className: "project-highlights" },
-          (project.highlights || []).map((item) => el("li", { text: item }))
-        ),
-        el(
-          "div",
-          { className: "project-stack", "aria-label": "Technologies used" },
-          (project.stack || []).map((tech) =>
-            el("span", { className: "stack-item", text: tech })
-          )
-        ),
-        linksContainer.children.length > 0 ? linksContainer : null,
-      ]);
-
-      const rightCol = el("div", { className: "diagram-frame" });
-      if (project.image) {
-        rightCol.appendChild(
+      // Media stage
+      const media = el("div", { className: "card-media" });
+      if (proj.image) {
+        media.appendChild(
           el("img", {
-            className: "project-shot",
-            src: project.image,
-            alt: `${project.title} preview`,
-            loading: "lazy",
+            src: proj.image,
+            alt: `${proj.title} visual showcase`,
+            loading: idx < 2 ? "eager" : "lazy",
           })
         );
       } else {
-        const diag = diagramMarkup(project.diagram);
-        rightCol.appendChild(
-          el("div", { className: "diagram-caption" }, [
-            el("span", { text: diag.label }),
-            el("code", { text: diag.tag }),
-          ])
-        );
-        const svgWrap = el("div");
-        svgWrap.innerHTML = diag.svg;
-        rightCol.appendChild(svgWrap);
+        const artWrap = el("div", { className: "art-canvas-wrap" });
+        artWrap.innerHTML = coverArtSvg(proj.art);
+        media.appendChild(artWrap);
       }
 
-      const panel = el(
-        "div",
-        {
-          id: panelId,
-          className: "project-panel",
-          hidden: !isOpen,
-        },
-        [el("div", { className: "project-detail-grid" }, [leftCol, rightCol])]
+      media.appendChild(
+        el("div", { className: "card-top-badges" }, [
+          el("span", { className: "media-pill", text: proj.scope }),
+          proj.metric
+            ? el("span", { className: "media-pill media-pill-brass", text: proj.metric })
+            : null,
+        ])
       );
 
-      row.appendChild(trigger);
-      row.appendChild(panel);
-      ledger.appendChild(row);
-    });
-  }
+      // Stack chips (max 4 on card)
+      const shownStack = (proj.stack || []).slice(0, 4);
+      const extra = (proj.stack || []).length - shownStack.length;
+      const stackRow = el(
+        "div",
+        { className: "card-stack" },
+        shownStack.map((s) => el("span", { className: "chip", text: s }))
+      );
+      if (extra > 0) {
+        stackRow.appendChild(el("span", { className: "chip chip-more", text: `+${extra}` }));
+      }
 
-  /* ---------- Experience, Capabilities, Education ---------- */
-  function renderExperience() {
-    const container = document.getElementById("experience-ledger");
-    container.textContent = "";
+      // Direct links (only rendered when non-empty)
+      const quickLinks = el("div", { className: "card-quick-links" });
+      if (proj.links && proj.links.github) {
+        const gh = el(
+          "a",
+          {
+            className: "quick-link",
+            href: proj.links.github,
+            target: "_blank",
+            rel: "noopener noreferrer",
+          },
+          ["GitHub", externalIcon()]
+        );
+        gh.addEventListener("click", (e) => e.stopPropagation());
+        quickLinks.appendChild(gh);
+      }
+      if (proj.links && proj.links.live) {
+        const live = el(
+          "a",
+          {
+            className: "quick-link",
+            href: proj.links.live,
+            target: "_blank",
+            rel: "noopener noreferrer",
+          },
+          ["Live", externalIcon()]
+        );
+        live.addEventListener("click", (e) => e.stopPropagation());
+        quickLinks.appendChild(live);
+      }
+      if (quickLinks.children.length === 0 && proj.visibilityNote) {
+        quickLinks.appendChild(
+          el("span", { className: "visibility-tag", text: proj.visibilityNote })
+        );
+      }
 
-    data.experience.forEach((item) => {
-      const row = el("article", { className: "exp-row" }, [
-        el("div", { className: "exp-meta" }, [
-          el("span", { className: "exp-period", text: item.period }),
-          el("span", { className: "exp-location", text: item.location }),
+      const body = el("div", { className: "card-body" }, [
+        el("div", { className: "card-title-row" }, [
+          el("h3", { className: "card-title", text: proj.title }),
+          el("span", { className: "card-year", text: proj.year }),
         ]),
-        el("div", null, [
-          el("div", { className: "exp-head" }, [
-            el("h3", { className: "exp-role", text: item.role }),
-            el("span", { className: "exp-company", text: item.company }),
-          ]),
-          el(
-            "ul",
-            { className: "exp-points" },
-            item.points.map((pt) => el("li", { text: pt }))
-          ),
+        el("p", { className: "card-subtitle", text: proj.subtitle }),
+        el("p", { className: "card-desc", text: proj.oneLiner || proj.summary }),
+        stackRow,
+        el("div", { className: "card-footer" }, [
+          el("span", { className: "card-open-btn" }, ["Case study", el("span", { text: "→" })]),
+          quickLinks,
         ]),
       ]);
-      container.appendChild(row);
+
+      card.appendChild(media);
+      card.appendChild(body);
+
+      // Cursor spotlight tracking
+      card.addEventListener("pointermove", (e) => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty("--mx", `${e.clientX - r.left}px`);
+        card.style.setProperty("--my", `${e.clientY - r.top}px`);
+      });
+
+      card.addEventListener("click", () => openModal(proj.id));
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openModal(proj.id);
+        }
+      });
+
+      grid.appendChild(card);
     });
   }
 
-  function renderCapabilities() {
-    const list = document.getElementById("capability-list");
-    list.textContent = "";
+  /* ---------- Case-Study Modal ---------- */
+  function renderModalVisual(proj) {
+    const stage = document.getElementById("modal-visual-stage");
+    stage.textContent = "";
 
-    data.capabilities.forEach((cap) => {
-      list.appendChild(
+    document.querySelectorAll("[data-modal-view]").forEach((btn) => {
+      btn.classList.toggle("is-active", btn.getAttribute("data-modal-view") === state.modalView);
+    });
+
+    if (state.modalView === "arch") {
+      const wrap = el("div", { className: "arch-diagram-wrap" });
+      wrap.innerHTML = archDiagramSvg(proj.diagram);
+      stage.appendChild(wrap);
+      return;
+    }
+
+    if (proj.image) {
+      stage.appendChild(el("img", { src: proj.image, alt: `${proj.title} cover visual` }));
+    } else {
+      const wrap = el("div", { className: "art-canvas-wrap" });
+      wrap.innerHTML = coverArtSvg(proj.art);
+      stage.appendChild(wrap);
+    }
+  }
+
+  function populateModal(proj) {
+    document.getElementById("modal-scope").textContent = proj.scope;
+    document.getElementById("modal-year").textContent = proj.year;
+    document.getElementById("modal-title").textContent = proj.title;
+    document.getElementById("modal-subtitle").textContent = proj.subtitle;
+    document.getElementById("modal-summary").textContent = proj.summary;
+    document.getElementById("modal-note").textContent = proj.architectureNote || "";
+    document.getElementById("modal-note").hidden = !proj.architectureNote;
+
+    const linksWrap = document.getElementById("modal-links");
+    linksWrap.textContent = "";
+    if (proj.links && proj.links.live) {
+      linksWrap.appendChild(
+        el(
+          "a",
+          {
+            className: "btn btn-primary",
+            href: proj.links.live,
+            target: "_blank",
+            rel: "noopener noreferrer",
+          },
+          ["Live demo", externalIcon()]
+        )
+      );
+    }
+    if (proj.links && proj.links.github) {
+      linksWrap.appendChild(
+        el(
+          "a",
+          {
+            className: "btn btn-ghost",
+            href: proj.links.github,
+            target: "_blank",
+            rel: "noopener noreferrer",
+          },
+          ["GitHub repo", externalIcon()]
+        )
+      );
+    }
+
+    const hl = document.getElementById("modal-highlights");
+    hl.textContent = "";
+    (proj.highlights || []).forEach((h) => hl.appendChild(el("li", { text: h })));
+
+    const st = document.getElementById("modal-stack");
+    st.textContent = "";
+    (proj.stack || []).forEach((s) => st.appendChild(el("span", { className: "chip", text: s })));
+
+    const list = data.projects;
+    const idx = list.findIndex((p) => p.id === proj.id);
+    const prev = list[(idx - 1 + list.length) % list.length];
+    const next = list[(idx + 1) % list.length];
+    document.getElementById("modal-prev-label").textContent = prev.title;
+    document.getElementById("modal-next-label").textContent = next.title;
+
+    renderModalVisual(proj);
+  }
+
+  function openModal(projectId) {
+    const proj = data.projects.find((p) => p.id === projectId);
+    if (!proj) return;
+    state.lastFocused = document.activeElement;
+    state.activeProjectId = projectId;
+    state.modalView = "art";
+    populateModal(proj);
+
+    const backdrop = document.getElementById("project-modal");
+    backdrop.hidden = false;
+    document.body.classList.add("modal-open");
+    document.getElementById("modal-close").focus();
+  }
+
+  function closeModal() {
+    const backdrop = document.getElementById("project-modal");
+    if (backdrop.hidden) return;
+    backdrop.hidden = true;
+    document.body.classList.remove("modal-open");
+    state.activeProjectId = null;
+    if (state.lastFocused && typeof state.lastFocused.focus === "function") {
+      state.lastFocused.focus();
+    }
+  }
+
+  function stepModal(delta) {
+    if (!state.activeProjectId) return;
+    const list = data.projects;
+    const idx = list.findIndex((p) => p.id === state.activeProjectId);
+    const next = list[(idx + delta + list.length) % list.length];
+    state.activeProjectId = next.id;
+    state.modalView = "art";
+    populateModal(next);
+    document.querySelector(".modal-scroll").scrollTop = 0;
+  }
+
+  function setupModal() {
+    const backdrop = document.getElementById("project-modal");
+    document.getElementById("modal-close").addEventListener("click", closeModal);
+    document.getElementById("modal-prev").addEventListener("click", () => stepModal(-1));
+    document.getElementById("modal-next").addEventListener("click", () => stepModal(1));
+
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) closeModal();
+    });
+
+    document.querySelectorAll("[data-modal-view]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.modalView = btn.getAttribute("data-modal-view");
+        const proj = data.projects.find((p) => p.id === state.activeProjectId);
+        if (proj) renderModalVisual(proj);
+      });
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (backdrop.hidden) return;
+      if (e.key === "Escape") closeModal();
+      if (e.key === "ArrowLeft") stepModal(-1);
+      if (e.key === "ArrowRight") stepModal(1);
+    });
+  }
+
+  /* ---------- Experience, Stack, Education ---------- */
+  function renderExperience() {
+    const box = document.getElementById("timeline");
+    box.textContent = "";
+
+    data.experience.forEach((exp) => {
+      box.appendChild(
+        el("article", { className: "timeline-row reveal" }, [
+          el("div", { className: "timeline-meta" }, [
+            el("span", { className: "timeline-period", text: exp.period }),
+            el("span", { className: "timeline-location", text: exp.location }),
+            exp.impact
+              ? el("span", { className: "timeline-impact", text: exp.impact })
+              : null,
+          ]),
+          el("div", null, [
+            el("div", { className: "timeline-head" }, [
+              el("h3", { className: "timeline-role", text: exp.role }),
+              el("span", { className: "timeline-company", text: exp.company }),
+            ]),
+            el(
+              "ul",
+              { className: "timeline-points" },
+              exp.points.map((pt) => el("li", { text: pt }))
+            ),
+          ]),
+        ])
+      );
+    });
+  }
+
+  function renderStackAndEducation() {
+    const grid = document.getElementById("capability-grid");
+    grid.textContent = "";
+    data.capabilities.forEach((c) => {
+      grid.appendChild(
         el("div", { className: "capability-row" }, [
-          el("dt", { text: cap.group }),
-          el("dd", { text: cap.items }),
+          el("dt", { text: c.label }),
+          el("dd", { text: c.value }),
         ])
       );
     });
 
-    const edu = document.getElementById("education-entry");
+    const edu = document.getElementById("education-content");
     edu.textContent = "";
     edu.appendChild(el("p", { className: "edu-degree", text: data.education.degree }));
     edu.appendChild(el("p", { className: "edu-school", text: data.education.institution }));
     edu.appendChild(el("p", { className: "edu-period", text: data.education.period }));
   }
 
-  /* ---------- Copy email, print, header scroll ---------- */
-  function setupActions() {
-    const copyButtons = document.querySelectorAll("[data-copy-email]");
-    copyButtons.forEach((btn) => {
+  /* ---------- Scroll Progress, Header, Reveal Observer, Copy Email ---------- */
+  function setupInteractions() {
+    const header = document.getElementById("site-header");
+    const progress = document.getElementById("scroll-progress");
+
+    function onScroll() {
+      const y = window.scrollY;
+      header.classList.toggle("is-scrolled", y > 24);
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      progress.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+
+    window.addEventListener("resize", updateFilterIndicator);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
+    );
+    document.querySelectorAll(".reveal").forEach((node) => observer.observe(node));
+
+    document.querySelectorAll("[data-copy-email]").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const email = data.profile.email;
-        const original = btn.textContent.trim();
+        const label = btn.querySelector(".btn-label") || btn;
+        const orig = label.textContent;
         try {
           await navigator.clipboard.writeText(email);
         } catch {
-          const temp = document.createElement("textarea");
-          temp.value = email;
-          temp.setAttribute("readonly", "");
-          temp.style.position = "absolute";
-          temp.style.left = "-9999px";
-          document.body.appendChild(temp);
-          temp.select();
+          const ta = document.createElement("textarea");
+          ta.value = email;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
           document.execCommand("copy");
-          document.body.removeChild(temp);
+          document.body.removeChild(ta);
         }
-        btn.textContent = "Email copied";
         btn.classList.add("is-copied");
+        label.textContent = "Email copied";
         showToast(`Copied ${email}`);
         window.setTimeout(() => {
-          btn.textContent = original;
           btn.classList.remove("is-copied");
+          label.textContent = orig;
         }, 2000);
       });
     });
 
-    const printBtn = document.getElementById("print-cv");
-    if (printBtn) {
-      printBtn.addEventListener("click", () => window.print());
-    }
-
-    const header = document.getElementById("site-header");
-    const onScroll = () => {
-      header.classList.toggle("is-scrolled", window.scrollY > 12);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
+    document.getElementById("print-btn").addEventListener("click", () => window.print());
   }
 
   bindProfile();
-  setupPipelineSwitch();
+  setupHeroCanvas();
   renderFilters();
   renderProjects();
   renderExperience();
-  renderCapabilities();
-  setupActions();
+  renderStackAndEducation();
+  setupModal();
+  setupInteractions();
 })();
