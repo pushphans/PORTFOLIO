@@ -5,15 +5,8 @@
  * `projects` below. Any non-empty `links.github` or `links.live` URL automatically
  * appears as a clickable button directly on the card AND inside the case-study modal.
  *
- * Built-in animated dark cover art presets (`art`):
- *   "corpassist"  - Isometric frosted layers (modular monolith + AI tools)
- *   "orderguard"  - Twin monoliths bridged by optical filaments (microservices)
- *   "voice-crm"   - Acoustic concentric rings + brass guardrail arc (voice/CRM)
- *   "pharma-b2b"  - Frosted device slate + workflow geometry (mobile B2B)
- *   "generic"     - Sleek 3-plane isometric stack (great default for new projects)
- *
- * Want to use a real app screenshot instead? Drop it in assets/projects/ and set:
- *   image: "./assets/projects/my-screenshot.png"
+ * CorpAssist and OrderGuard details below are verified directly against their
+ * source code in Documents/Github/CorpAssist and Documents/Github/OrderGuard.
  */
 
 window.PORTFOLIO = {
@@ -29,12 +22,12 @@ window.PORTFOLIO = {
     github: "https://github.com/pushphans",
     linkedin: "https://linkedin.com/in/pushphans",
     summary:
-      "I build production FastAPI backends, PostgreSQL data layers, and LangGraph agent workflows. Optimized a live AI pipeline by 80%, cutting response latency from ~35s to under 7s.",
+      "I build async FastAPI backends, PostgreSQL systems, and multi-agent LangGraph workflows with real auth, service boundaries, and tool guardrails. Optimized a production AI pipeline by 80%, cutting latency from ~35s to under 7s.",
     proofStrip: [
       { value: "80% faster", label: "Live AI pipeline (~35s to <7s)" },
-      { value: "FastAPI + LangGraph", label: "Async APIs, tool calling, SSE" },
-      { value: "PostgreSQL + Redis", label: "pgvector, Qdrant, Celery" },
-      { value: "Jammu, India", label: "Remote and on-site engineering" },
+      { value: "LangGraph Supervisors", label: "Multi-agent routing & tool execution" },
+      { value: "Async FastAPI + PG", label: "SQLAlchemy 2, Alembic, S2S HTTPX" },
+      { value: "Jammu, India", label: "Remote and on-site roles" },
     ],
     // Drop your PDF at assets/Pushp_Hans_Resume.pdf and set path below to enable button:
     resumeUrl: "",
@@ -52,39 +45,43 @@ window.PORTFOLIO = {
     {
       id: "corpassist",
       title: "CorpAssist",
-      subtitle: "Enterprise HR & IT Helpdesk",
+      subtitle: "Enterprise Ticket & Leave Workflow API",
       scope: "Modular Monolith",
-      metric: "HITL + pgvector",
+      metric: "LangGraph Supervisor",
       categories: ["ai", "backend"],
       year: "2025",
       featured: true,
       oneLiner:
-        "FastAPI modular monolith combining policy RAG, JWT auth, Redis cache-aside, and human-in-the-loop LangGraph workflows.",
+        "Fully async FastAPI backend with Argon2/JWT auth, refresh-token rotation, CRUD workflows, and a LangGraph supervisor routing to ticket and leave agents.",
       summary:
-        "An enterprise HR and IT helpdesk built as a clean modular monolith using FastAPI, async SQLAlchemy, PostgreSQL/pgvector, and LangGraph tools for policy retrieval, support tickets, and leave approvals.",
+        "A fully asynchronous corporate workflow backend built with Python 3.14, FastAPI, SQLAlchemy 2.x (asyncpg), PostgreSQL, and Alembic. Combines REST APIs for authentication, support tickets, and leave management with a stateless multi-agent LangGraph assistant powered by Groq.",
       architectureNote:
-        "Repository-based data access isolates domain logic inside one deployable service. Redis cache-aside serves employee profiles and open tickets with write-time invalidation, while SQLAlchemy selectinload avoids N+1 queries.",
+        "POST /ai/chat never trusts user_id from the request body. The router extracts identity from the verified JWT and passes AiContext(user_id=...) into LangGraph via ToolRuntime, so every tool executes inside its own async DB session against existing domain services.",
       highlights: [
-        "Engineered modular HR/IT domains with FastAPI, async SQLAlchemy, PostgreSQL/pgvector, JWT access and refresh tokens, and the repository pattern.",
-        "Implemented Redis cache-aside for employee profiles and open tickets with write-time invalidation; tuned related-record queries via selectinload.",
-        "Integrated LangGraph tools for policy retrieval, support tickets, and leave requests with human-in-the-loop approvals, persistent conversation state, SSE streaming, and lightweight background tasks.",
+        "Authentication built with Argon2 password hashing (pwdlib), PyJWT access tokens, and server-side rotating refresh tokens persisted in PostgreSQL.",
+        "Clean domain layering across auth, tickets, leaves, and ai modules — full CRUD with priority/status/leave_type filters and pagination.",
+        "LangGraph supervisor node uses structured Pydantic output (SupervisorOutputSchema) and Command(goto=...) to route sequentially between compiled ticket_agent and leave_agent sub-workflows.",
+        "Documents honest production limits right in the repo README (stateless chat per request, non-atomic multi-tool writes, and service-level approval authorization needed before prod).",
       ],
       stack: [
-        "Python",
+        "Python 3.14",
         "FastAPI",
-        "Async SQLAlchemy",
+        "SQLAlchemy 2 (Async)",
         "PostgreSQL",
-        "pgvector",
-        "Redis",
+        "Alembic",
         "LangGraph",
-        "JWT Auth",
-        "SSE Streaming",
+        "LangChain",
+        "Groq",
+        "PyJWT",
+        "Argon2",
+        "Pydantic v2",
+        "uv",
       ],
       art: "corpassist",
       diagram: "monolith",
-      visibilityNote: "Source link ready to add",
+      visibilityNote: "",
       links: {
-        github: "",
+        github: "https://github.com/pushphans/CorpAssist",
         live: "",
       },
       image: "./assets/projects/corpassist.jpg",
@@ -92,39 +89,45 @@ window.PORTFOLIO = {
     {
       id: "orderguard",
       title: "OrderGuard",
-      subtitle: "E-Commerce & AI Dispute Platform",
+      subtitle: "Two-Service E-Commerce & AI Platform",
       scope: "Microservices",
-      metric: "Qdrant + Celery",
+      metric: "Atomic S2S Stock",
       categories: ["ai", "backend"],
       year: "2025",
       featured: true,
       oneLiner:
-        "Isolated commerce and AI FastAPI services with idempotent refund APIs, supervisor/worker LangGraph orchestration, and Celery jobs.",
+        "Split FastAPI microservices with isolated PostgreSQL DBs, X-Service-Token atomic stock decrements, Tenacity retries, and a LangGraph cart/orders supervisor.",
       summary:
-        "Independent commerce and AI FastAPI microservices communicating over internal REST with isolated database access, idempotent refund endpoints, Qdrant policy RAG, and asynchronous Celery workers.",
+        "A two-service async e-commerce platform separating identity and catalog (Main Backend :8000) from cart, orders, and natural-language AI operations (AI Microservice :8001). Each service owns its own PostgreSQL database, pyproject.toml, uv.lock, and Alembic migrations.",
       architectureNote:
-        "Strict service boundaries separate order state from LLM reasoning. Async HTTPX calls enforce timeouts and retries, while Redis handles caching and rate limiting under burst load.",
+        "place_order deliberately omits @db_retry while read/write DB paths retry transient errors with Tenacity exponential backoff. Because it performs a non-idempotent HTTP batch stock decrement against the main backend before local commit, retrying could double-decrement inventory.",
       highlights: [
-        "Engineered independent commerce and AI FastAPI services with internal REST communication, isolated database access, and idempotent refund APIs.",
-        "Implemented LangGraph supervisor and worker orchestration, Qdrant policy RAG, and async HTTPX service calls with timeouts and retries.",
-        "Added Redis caching and rate limiting, plus Celery workers for asynchronous policy ingestion and refund processing with task-status tracking.",
+        "Main Backend exposes Argon2 + rotating JWT auth, owner-scoped product CRUD (403/404 isolation), SlowAPI per-IP rate limits, and POST /internal/products/decrement-stock guarded by X-Service-Token.",
+        "Cross-service stock decrement runs as one atomic conditional batch UPDATE (WHERE stock_quantity >= quantity) before local order commit — a failure rolls the entire order back cleanly.",
+        "AI Microservice verifies Main Backend HS256 JWTs locally (sign in once, use both services), fetches catalog items concurrently via httpx + asyncio.gather, and snapshots name and price into order_items so history survives product edits/deletes.",
+        "LangGraph supervisor (Groq llama-3.3-70b-versatile) orchestrates cart_agent (5 tools) and orders_agent (4 tools) ReAct subgraphs wrapping the exact same service layer as REST.",
       ],
       stack: [
-        "Python",
+        "Python 3.14",
         "FastAPI",
         "Microservices",
-        "Docker Compose",
+        "PostgreSQL",
+        "SQLAlchemy 2 (Async)",
+        "Alembic",
         "LangGraph",
-        "Qdrant",
-        "Redis",
-        "Celery",
+        "Groq (Llama 3.3 70B)",
         "HTTPX",
+        "SlowAPI",
+        "Tenacity",
+        "PyJWT",
+        "Argon2",
+        "uv",
       ],
       art: "orderguard",
       diagram: "microservices",
-      visibilityNote: "Source link ready to add",
+      visibilityNote: "",
       links: {
-        github: "",
+        github: "https://github.com/pushphans/OrderGuard",
         live: "",
       },
       image: "./assets/projects/orderguard.jpg",
@@ -248,19 +251,19 @@ window.PORTFOLIO = {
   capabilities: [
     {
       label: "Backend",
-      value: "Python, SQL, FastAPI, Asyncio, REST APIs, Pydantic, JWT, SSE",
+      value: "Python 3.14, SQL, FastAPI, Asyncio, REST APIs, Pydantic v2, PyJWT, Argon2, SSE",
     },
     {
       label: "Data & Scale",
-      value: "PostgreSQL, Async SQLAlchemy, Alembic, Redis, pgvector, Qdrant, Celery",
+      value: "PostgreSQL, SQLAlchemy 2 (asyncpg), Alembic, Redis, pgvector, Qdrant, Celery",
     },
     {
       label: "Applied AI",
-      value: "LangGraph, LangChain, AI Agents, Tool Calling, RAG, HITL, Guardrails",
+      value: "LangGraph Supervisors, LangChain, Groq, Tool Calling, RAG, Guardrails, HITL",
     },
     {
-      label: "Delivery",
-      value: "Docker, Docker Compose, Git, GitHub, CI/CD, Postman, Flutter, Dart",
+      label: "Resilience",
+      value: "HTTPX S2S, SlowAPI rate limits, Tenacity retries, Docker, CI/CD, uv, Flutter",
     },
   ],
 };

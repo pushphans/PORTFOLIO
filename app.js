@@ -215,38 +215,42 @@
     };
 
     if (kind === "monolith") {
-      return `<svg viewBox="0 0 460 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CorpAssist architecture diagram">
-        <rect x="16" y="74" width="428" height="86" rx="8" fill="none" stroke="rgba(243,245,248,0.2)" stroke-dasharray="4 4"/>
-        <text x="28" y="90" font-family="IBM Plex Mono, monospace" font-size="9" fill="#8A97A8">FastAPI modular monolith</text>
-        ${box(156, 12, 148, 44, "Client & SSE Stream", "JWT access / refresh", false)}
-        <line x1="230" y1="56" x2="230" y2="100" stroke="#D6AB56" stroke-width="1.4"/>${arrow(230, 100, "down", true)}
-        ${box(32, 100, 120, 48, "HR / IT Modules", "repository layer", false)}
-        ${box(170, 100, 120, 48, "LangGraph Tools", "HITL + state", true)}
-        ${box(308, 100, 120, 48, "Background Tasks", "async execution", false)}
-        <line x1="152" y1="124" x2="170" y2="124" stroke="#758294" stroke-width="1.2"/>
-        <line x1="290" y1="124" x2="308" y2="124" stroke="#758294" stroke-width="1.2"/>
-        <path d="M92 148 V170 H130 V190" fill="none" stroke="#758294" stroke-width="1.3"/>${arrow(130, 190, "down", false)}
-        <path d="M230 148 V170 H175 V190" fill="none" stroke="#D6AB56" stroke-width="1.3"/>${arrow(175, 190, "down", true)}
-        <path d="M368 148 V170 H330 V190" fill="none" stroke="#758294" stroke-width="1.3"/>${arrow(330, 190, "down", false)}
-        ${box(32, 190, 190, 48, "PostgreSQL + pgvector", "selectinload + policy RAG", false)}
-        ${box(238, 190, 190, 48, "Redis Cache-Aside", "write-time invalidation", false)}
+      return `<svg viewBox="0 0 470 264" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CorpAssist supervisor workflow architecture diagram">
+        <rect x="16" y="76" width="438" height="106" rx="8" fill="none" stroke="rgba(243,245,248,0.2)" stroke-dasharray="4 4"/>
+        <text x="28" y="92" font-family="IBM Plex Mono, monospace" font-size="8.8" fill="#8A97A8">LangGraph supervisor (Groq + AiContext via ToolRuntime)</text>
+        ${box(145, 12, 180, 44, "POST /ai/chat + REST", "PyJWT + Argon2 rotation", false)}
+        <line x1="235" y1="56" x2="235" y2="104" stroke="#D6AB56" stroke-width="1.4"/>${arrow(235, 104, "down", true)}
+        ${box(165, 104, 140, 46, "supervisor_node", "Command(goto=...)", true)}
+        <line x1="165" y1="127" x2="146" y2="127" stroke="#D6AB56" stroke-width="1.3"/>${arrow(146, 127, "left", true)}
+        <line x1="305" y1="127" x2="324" y2="127" stroke="#D6AB56" stroke-width="1.3"/>${arrow(324, 127, "right", true)}
+        ${box(28, 104, 118, 46, "ticket_agent", "create / get / list", false)}
+        ${box(324, 104, 118, 46, "leave_agent", "full leave CRUD", false)}
+        <path d="M87 150 V172 H130 V198" fill="none" stroke="#758294" stroke-width="1.3"/>${arrow(130, 198, "down", false)}
+        <path d="M383 150 V172 H340 V198" fill="none" stroke="#758294" stroke-width="1.3"/>${arrow(340, 198, "down", false)}
+        ${box(28, 198, 200, 48, "Domain Services", "isolated async DB session", false)}
+        ${box(242, 198, 200, 48, "PostgreSQL + Alembic", "users, tokens, tickets, leaves", false)}
+        <line x1="228" y1="222" x2="242" y2="222" stroke="#D6AB56" stroke-width="1.3"/>${arrow(242, 222, "right", true)}
       </svg>`;
     }
 
     if (kind === "microservices") {
-      return `<svg viewBox="0 0 460 246" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OrderGuard microservices diagram">
-        ${box(28, 22, 166, 52, "Commerce Service", "idempotent refunds", false)}
-        ${box(266, 22, 166, 52, "AI Dispute Service", "supervisor / worker", true)}
-        <line x1="194" y1="48" x2="266" y2="48" stroke="#D6AB56" stroke-width="1.5"/>${arrow(266, 48, "right", true)}
-        <text x="230" y="38" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.8" fill="#E4BF74">HTTPX retry</text>
-        <line x1="111" y1="74" x2="111" y2="114" stroke="#758294" stroke-width="1.3"/>${arrow(111, 114, "down", false)}
-        <line x1="349" y1="74" x2="349" y2="114" stroke="#D6AB56" stroke-width="1.3"/>${arrow(349, 114, "down", true)}
-        ${box(28, 114, 166, 48, "Order Database", "isolated store", false)}
-        ${box(266, 114, 166, 48, "Qdrant Vector DB", "policy RAG", true)}
-        <path d="M111 162 V176 H125 V188" fill="none" stroke="#758294" stroke-width="1.3"/>${arrow(125, 188, "down", false)}
-        <path d="M349 162 V176 H335 V188" fill="none" stroke="#758294" stroke-width="1.3"/>${arrow(335, 188, "down", false)}
-        ${box(28, 188, 194, 46, "Redis", "cache + rate limiting", false)}
-        ${box(238, 188, 194, 46, "Celery Workers", "ingest + refund status", false)}
+      return `<svg viewBox="0 0 470 264" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OrderGuard two-service architecture diagram">
+        ${box(18, 18, 172, 54, "Main Backend (:8000)", "auth, catalog, stock SoR", false)}
+        ${box(280, 18, 172, 54, "AI Microservice (:8001)", "cart, orders, /ai/chat", true)}
+        <line x1="280" y1="38" x2="190" y2="38" stroke="#D6AB56" stroke-width="1.5"/>${arrow(190, 38, "left", true)}
+        <line x1="280" y1="54" x2="190" y2="54" stroke="#9BA6B4" stroke-width="1.25"/>${arrow(190, 54, "left", false)}
+        <text x="235" y="30" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8" fill="#E4BF74">X-Service-Token</text>
+        <text x="235" y="68" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7.8" fill="#9BA6B4">httpx reads</text>
+        <line x1="104" y1="72" x2="104" y2="108" stroke="#758294" stroke-width="1.3"/>${arrow(104, 108, "down", false)}
+        <line x1="366" y1="72" x2="366" y2="108" stroke="#D6AB56" stroke-width="1.3"/>${arrow(366, 108, "down", true)}
+        ${box(18, 108, 172, 48, "Internal Batch Write", "atomic stock decrement", false)}
+        ${box(280, 108, 172, 48, "LangGraph Supervisor", "Groq Llama 3.3 70B", true)}
+        <line x1="104" y1="156" x2="104" y2="196" stroke="#758294" stroke-width="1.3"/>${arrow(104, 196, "down", false)}
+        <path d="M326 156 V176 H284 V196" fill="none" stroke="#D6AB56" stroke-width="1.25"/>${arrow(284, 196, "down", true)}
+        <path d="M402 156 V176 H400 V196" fill="none" stroke="#D6AB56" stroke-width="1.25"/>${arrow(400, 196, "down", true)}
+        ${box(18, 196, 172, 48, "order_guard DB", "users, tokens, products", false)}
+        ${box(228, 196, 108, 48, "cart_agent", "5 ReAct tools", false)}
+        ${box(344, 196, 108, 48, "orders_agent", "4 ReAct tools", false)}
       </svg>`;
     }
 

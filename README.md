@@ -1,6 +1,10 @@
-# Pushp Hans — Dark Portfolio Directory
+# Pushp Hans — Portfolio Directory
 
-Zero-build dark portfolio designed for interviewers and hiring managers to inspect projects, architecture diagrams, repo links, and live demos in one place. Deploys free on **Cloudflare Pages**, **Netlify**, or **Render Static Sites**.
+Zero-build dark portfolio designed for interviewers and hiring managers to browse projects, verified architecture diagrams, GitHub repos, and live demos in one place.
+
+**CorpAssist** and **OrderGuard** write-ups and SVG architecture diagrams are derived directly from the real source repositories:
+- [github.com/pushphans/CorpAssist](https://github.com/pushphans/CorpAssist)
+- [github.com/pushphans/OrderGuard](https://github.com/pushphans/OrderGuard)
 
 ## Preview locally
 
@@ -10,17 +14,15 @@ Double-click `index.html`, or run:
 python -m http.server 8080
 ```
 
-## Add a new project (takes ~30 seconds)
+## Add or update a project
 
-Open **`data/portfolio.js`** and copy any item inside `window.PORTFOLIO.projects`:
-
-- Set `title`, `subtitle`, `scope`, `metric`, `year`, `oneLiner`, `summary`, `architectureNote`, `highlights`, and `stack`.
-- Set `categories` to any mix of `["ai", "backend", "mobile"]`.
-- Paste your URLs into `links.github` and `links.live` — buttons automatically appear directly on the card and inside the case-study modal. Empty strings stay hidden.
-- Set `art` to `"corpassist"`, `"orderguard"`, `"voice-crm"`, `"pharma-b2b"`, or `"generic"` for crisp built-in animated dark cover artwork — or set `image: "./assets/projects/my-app.png"` to display a real screenshot.
+Edit **`data/portfolio.js`** and copy any item inside `window.PORTFOLIO.projects`.
+- Non-empty `links.github` / `links.live` URLs automatically appear on both the card and modal.
+- Drop optional screenshots into `assets/projects/` and set `image`.
+- `data/*` and `index.html` use `must-revalidate`, so pushed project updates show up immediately for visitors.
 - Optional Resume PDF: drop it at `assets/Pushp_Hans_Resume.pdf` and set `profile.resumeUrl: "./assets/Pushp_Hans_Resume.pdf"`.
 
-## Push to a new GitHub repo
+## Push to GitHub
 
 ```powershell
 cd C:\Users\pushp\Desktop\pushp-hans-portfolio
@@ -28,8 +30,22 @@ gh auth login
 gh repo create pushp-hans-portfolio --public --source=. --remote=origin --push
 ```
 
-## Deploy free (zero build step)
+## Free GitHub auto-deploy (Netlify vs Cloudflare Pages)
 
-- **Cloudflare Pages**: Connect GitHub repo (or drag-and-drop folder). Build command: *(blank)*. Output directory: `.`.
-- **Netlify**: Drag-and-drop at `app.netlify.com/drop` or connect GitHub. `netlify.toml` is preconfigured.
-- **Render**: New → Static Site → connect GitHub. Build command: *(blank)*. Publish directory: `.`. `render.yaml` is preconfigured.
+Both auto-deploy automatically on every `git push` to `main` with **zero build step** (build command blank, publish directory `.`):
+
+| Platform | Free Tier | GitHub Auto-Deploy | Note |
+| --- | --- | --- | --- |
+| **Cloudflare Pages** (Recommended) | Unlimited static bandwidth, 500 builds/month | Yes | Best for portfolios with heavy visuals or frequent pushes |
+| **Netlify** | 300 credits/month (~20 prod deploys OR ~15 GB bandwidth if used alone; hard limit pauses site) | Yes | Totally fine for a low-traffic portfolio if you push occasionally |
+| **Render Static Sites** | Free static hosting with GitHub sync | Yes | Good fallback (`render.yaml` included) |
+
+### Deploy on Netlify
+1. Push this repo to GitHub.
+2. Go to [app.netlify.com](https://app.netlify.com) → **Add new site** → **Import an existing project** → **GitHub** → select `pushp-hans-portfolio`.
+3. `netlify.toml` auto-fills everything (Build command: blank, Publish directory: `.`). Click **Deploy site**.
+
+### Deploy on Cloudflare Pages
+1. Push this repo to GitHub.
+2. Go to Cloudflare Dashboard → **Workers & Pages** → **Create** → **Pages** → **Connect to Git** → select `pushp-hans-portfolio`.
+3. Framework preset: **None**, Build command: *(blank)*, Build output directory: `.`. Click **Save and Deploy**.
